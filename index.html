@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Détecteur de piège mortel | Diagnostic Personal Branding</title>
+<meta name="description" content="Auto-diagnostic honnête : détectez si vous êtes en train de prétendre être un expert que vous n'êtes pas. Basé sur le chapitre 2 de Comment démarrer votre marque personnelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a12;--surface:rgba(255,255,255,0.03);--surface-hover:rgba(255,255,255,0.055);
+  --border:rgba(255,255,255,0.06);--text:#e8e6e3;--muted:rgba(255,255,255,0.55);
+  --faint:rgba(255,255,255,0.3);--ghost:rgba(255,255,255,0.1);
+  --danger:#EF4444;--danger-soft:rgba(239,68,68,0.12);--danger-glow:rgba(239,68,68,0.25);
+  --warn:#F59E0B;--warn-soft:rgba(245,158,11,0.12);
+  --ok:#10B981;--ok-soft:rgba(16,185,129,0.12);
+  --safe:#3B82F6;--safe-soft:rgba(59,130,246,0.12);
+  --accent:#EF4444;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-display:'Fraunces',Georgia,serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.6}
+.app{max-width:660px;margin:0 auto;padding:24px 20px;min-height:100vh}
+
+/* Screens */
+.screen{display:none}.screen.active{display:block}
+
+/* Intro */
+.intro{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:88vh}
+.intro-icon{font-size:72px;margin-bottom:24px;filter:drop-shadow(0 0 30px var(--danger-glow));animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.intro h1{font-family:var(--font-display);font-size:clamp(26px,5vw,40px);font-weight:700;line-height:1.15;margin-bottom:16px;background:linear-gradient(135deg,#fff 0%,#fca5a5 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.intro-sub{font-size:15px;line-height:1.75;color:var(--muted);max-width:460px;margin-bottom:10px}
+.intro-credit{font-size:12px;color:var(--faint);font-style:italic;margin-bottom:36px}
+.btn-start{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;border:none;border-radius:12px;padding:16px 44px;font-size:16px;font-weight:600;cursor:pointer;font-family:var(--font-body);box-shadow:0 4px 28px var(--danger-glow);transition:transform 0.2s,box-shadow 0.2s}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 36px var(--danger-glow)}
+.intro-note{font-size:11px;color:rgba(255,255,255,0.2);margin-top:20px}
+.intro-warn{display:inline-block;background:var(--danger-soft);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:10px 18px;font-size:12px;color:rgba(239,68,68,0.8);margin-bottom:28px;max-width:420px;line-height:1.6}
+
+/* Quiz */
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-top:12px}
+.btn-prev{background:none;border:none;color:var(--faint);cursor:pointer;font-size:13px;font-family:var(--font-body);padding:4px 0;transition:color 0.2s}
+.btn-prev:hover:not(:disabled){color:var(--muted)}.btn-prev:disabled{color:rgba(255,255,255,0.08);cursor:default}
+.q-counter{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.progress-bar{width:100%;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-val{height:100%;background:linear-gradient(90deg,var(--danger),var(--warn));border-radius:2px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1)}
+
+.q-area{margin-top:40px;transition:opacity 0.3s,transform 0.3s}.q-area.fade{opacity:0;transform:translateY(14px)}
+
+.q-category{display:inline-block;padding:4px 12px;border-radius:6px;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px}
+.q-text{font-family:var(--font-display);font-size:clamp(18px,3.8vw,24px);font-weight:500;line-height:1.45;margin-bottom:12px;color:#fff}
+.q-context{font-size:13px;color:var(--faint);line-height:1.65;margin-bottom:28px;font-style:italic}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;text-align:left;color:rgba(255,255,255,0.7);cursor:pointer;font-size:13.5px;line-height:1.55;font-family:var(--font-body);transition:all 0.2s;display:flex;align-items:center;gap:14px}
+.opt:hover{background:var(--surface-hover);border-color:rgba(255,255,255,0.1)}
+.opt.sel{border-color:rgba(239,68,68,0.35);background:rgba(239,68,68,0.06);color:#fca5a5}
+.opt-dot{flex-shrink:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--ghost);transition:all 0.2s}
+.opt.sel .opt-dot{border-color:var(--danger);background:var(--danger);box-shadow:0 0 8px var(--danger-glow)}
+.opt-risk{flex-shrink:0;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;margin-left:auto;opacity:0;transition:opacity 0.3s}
+.opt.sel .opt-risk{opacity:1}
+
+/* Results */
+.fade-in{animation:fadeIn 0.8s cubic-bezier(0.4,0,0.2,1) forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.res-head{text-align:center;margin-bottom:28px}
+.res-icon{font-size:60px;margin-bottom:14px}
+.res-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px}
+.res-title{font-family:var(--font-display);font-size:clamp(26px,5vw,36px);font-weight:700;color:#fff;margin-bottom:8px}
+.res-tagline{font-size:15px;font-weight:500;margin-bottom:6px}
+.res-score-label{font-size:13px;color:var(--faint)}
+
+/* Gauge */
+.gauge{margin:28px 0;position:relative}
+.gauge-track{width:100%;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--safe) 0%,var(--ok) 30%,var(--warn) 60%,var(--danger) 100%);opacity:0.2}
+.gauge-fill{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--safe) 0%,var(--ok) 30%,var(--warn) 60%,var(--danger) 100%);margin-top:-14px;transition:clip-path 1.2s cubic-bezier(0.4,0,0.2,1)}
+.gauge-cursor{width:22px;height:22px;border-radius:50%;border:3px solid var(--bg);position:relative;margin-top:-4px;transition:left 1.2s cubic-bezier(0.4,0,0.2,1);z-index:2}
+.gauge-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--faint)}
+
+/* Cards */
+.card{background:var(--surface);border-radius:16px;border:1px solid var(--border);padding:24px;margin-bottom:18px}
+.card-title{font-family:var(--font-display);font-size:17px;font-weight:500;color:#fff;margin-bottom:14px}
+.card p,.card li{font-size:13.5px;line-height:1.75;color:rgba(255,255,255,0.6)}
+
+/* Signal cards */
+.sig{border-radius:14px;padding:20px;margin-bottom:12px;border:1px solid var(--border);transition:all 0.3s}
+.sig-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer}
+.sig-label{font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}
+.sig-icon{font-size:16px}
+.sig-level{font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:0.04em;text-transform:uppercase}
+.sig-body{font-size:13px;line-height:1.7;color:rgba(255,255,255,0.55)}
+.sig-fix{margin-top:12px;padding:12px 16px;border-radius:10px;font-size:12.5px;line-height:1.7}
+.sig-fix strong{color:#fff;font-weight:600}
+
+/* Action */
+.action-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.action-item:last-child{margin-bottom:0}
+.action-num{flex-shrink:0;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px}
+.action-txt{font-size:13px;line-height:1.7;color:rgba(255,255,255,0.6)}
+
+/* Footer */
+.res-footer{text-align:center;padding:20px 0 48px}
+.btn-redo{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px 36px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all 0.2s}
+.btn-redo:hover{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7)}
+.footer-txt{font-size:11px;color:rgba(255,255,255,0.18);margin-top:20px;line-height:1.7}
+
+@media(max-width:480px){.app{padding:16px 14px}.opt{padding:12px 14px;font-size:13px}.sig{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro">
+      <div class="intro-icon">🚨</div>
+      <h1>Le détecteur de piège mortel</h1>
+      <p class="intro-sub">Êtes-vous en train de prétendre être un expert que vous n'êtes pas ? Cet auto-diagnostic honnête analyse vos comportements à travers 15 signaux d'alarme et vous donne un verdict sans complaisance.</p>
+      <div class="intro-warn">⚠️ Ce test exige une honnêteté totale avec vous-même. Les résultats ne sont utiles que si vos réponses sont sincères. Personne d'autre ne verra vos réponses.</div>
+      <p class="intro-credit">Basé sur le chapitre 2 de « Comment démarrer votre marque personnelle »</p>
+      <button class="btn-start" onclick="startQuiz()">Lancer le diagnostic</button>
+      <p class="intro-note">⏱ Environ 4 minutes · 15 questions</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-top">
+      <button class="btn-prev" id="btn-prev" onclick="goPrev()" disabled>← Précédent</button>
+      <span class="q-counter" id="q-counter">1 / 15</span>
+    </div>
+    <div class="progress-bar"><div class="progress-val" id="progress-val" style="width:6.7%"></div></div>
+    <div class="q-area" id="q-area">
+      <div class="q-category" id="q-cat"></div>
+      <h2 class="q-text" id="q-text"></h2>
+      <p class="q-context" id="q-context"></p>
+      <div class="opts" id="opts"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-result"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const QUESTIONS = [
+  // LANGAGE VAGUE
+  { id:1, cat:"Langage vague", catColor:"#F59E0B", icon:"💬",
+    q:"Quand vous décrivez vos résultats professionnels, à quel point êtes-vous précis ?",
+    ctx:"Les vrais experts citent des cas concrets, des chiffres datés, des témoignages nominatifs. Les imposteurs restent dans le flou.",
+    opts:[
+      {l:"Je cite des cas précis avec des chiffres, des dates et des noms",s:0,risk:"Aucun"},
+      {l:"Je donne des exemples concrets mais sans toujours les chiffrer",s:1,risk:"Faible"},
+      {l:"Je reste assez général : « j'ai aidé des clients », « j'ai obtenu des résultats »",s:2,risk:"Élevé"},
+      {l:"J'utilise des formules comme « des centaines de clients » ou « des millions générés » sans pouvoir préciser",s:3,risk:"Critique"}
+    ]},
+  { id:2, cat:"Langage vague", catColor:"#F59E0B", icon:"💬",
+    q:"Comment présentez-vous votre parcours quand on vous demande d'où vient votre expertise ?",
+    ctx:"Un parcours authentique a des détails spécifiques. Un parcours fabriqué reste dans les généralités.",
+    opts:[
+      {l:"Je raconte des étapes précises : dates, entreprises, rôles, résultats obtenus",s:0,risk:"Aucun"},
+      {l:"Je donne les grandes lignes mais je pourrais être plus précis",s:1,risk:"Faible"},
+      {l:"Je mentionne mon « expérience » sans entrer dans les détails",s:2,risk:"Élevé"},
+      {l:"Je reste volontairement flou ou j'embellis certaines parties",s:3,risk:"Critique"}
+    ]},
+  // ÉVITEMENT DES QUESTIONS
+  { id:3, cat:"Évitement des questions", catColor:"#EF4444", icon:"🙈",
+    q:"Quand quelqu'un vous pose une question technique pointue sur votre domaine, que faites-vous ?",
+    ctx:"Un expert aime les questions difficiles car elles lui permettent de démontrer sa maîtrise. Un imposteur les redoute.",
+    opts:[
+      {l:"J'adore ces questions, c'est l'occasion de montrer ma maîtrise du sujet",s:0,risk:"Aucun"},
+      {l:"Je réponds du mieux que je peux et j'admets quand je ne sais pas",s:1,risk:"Faible"},
+      {l:"Je dévie vers un terrain que je maîtrise mieux",s:2,risk:"Élevé"},
+      {l:"Je change de sujet, je reste vague, ou je retourne la question",s:3,risk:"Critique"}
+    ]},
+  { id:4, cat:"Évitement des questions", catColor:"#EF4444", icon:"🙈",
+    q:"Si un prospect vous demande des exemples concrets de clients que vous avez aidés, que répondez-vous ?",
+    ctx:"La capacité à nommer des cas concrets est le marqueur le plus fiable de l'expertise réelle.",
+    opts:[
+      {l:"Je peux citer plusieurs cas avec les résultats obtenus et des témoignages",s:0,risk:"Aucun"},
+      {l:"J'ai quelques exemples mais pas toujours avec des métriques précises",s:1,risk:"Faible"},
+      {l:"Je parle en termes généraux sans nommer de cas spécifiques",s:2,risk:"Élevé"},
+      {l:"Je n'ai pas vraiment d'exemples concrets à donner",s:3,risk:"Critique"}
+    ]},
+  // COPIE DE POSITIONNEMENT
+  { id:5, cat:"Copie de positionnement", catColor:"#8B5CF6", icon:"🪞",
+    q:"D'où viennent les titres et les revendications que vous utilisez dans votre profil en ligne ?",
+    ctx:"Les imposteurs copient les titres des experts établis sans avoir leur parcours.",
+    opts:[
+      {l:"Ils reflètent précisément mon parcours et mes réalisations vérifiables",s:0,risk:"Aucun"},
+      {l:"Ils sont globalement honnêtes mais peut-être un peu ambitieux",s:1,risk:"Faible"},
+      {l:"Je me suis inspiré de ce que d'autres experts de ma niche affichent",s:2,risk:"Élevé"},
+      {l:"J'utilise des titres comme « expert », « coach » ou « spécialiste » avec peu d'expérience pour les justifier",s:3,risk:"Critique"}
+    ]},
+  { id:6, cat:"Copie de positionnement", catColor:"#8B5CF6", icon:"🪞",
+    q:"Votre contenu est-il principalement original ou issu d'autres sources ?",
+    ctx:"Recycler les conseils des autres en les présentant comme les vôtres est l'un des signaux les plus courants de l'imposture.",
+    opts:[
+      {l:"Mon contenu vient de mes propres expériences, je cite mes sources quand je m'appuie sur d'autres",s:0,risk:"Aucun"},
+      {l:"C'est un mélange de mon vécu et de veille, j'essaie de toujours ajouter ma perspective",s:1,risk:"Faible"},
+      {l:"Je reformule souvent ce que d'autres disent en le présentant avec mon style",s:2,risk:"Élevé"},
+      {l:"La majorité de ce que je partage vient d'autres experts, je le présente comme si c'était mon expertise",s:3,risk:"Critique"}
+    ]},
+  // MALAISE FACE À LA VÉRIFICATION
+  { id:7, cat:"Malaise face à la vérification", catColor:"#DC2626", icon:"🔍",
+    q:"Si quelqu'un décidait de vérifier chacune de vos affirmations professionnelles, quel serait votre ressenti ?",
+    ctx:"Les vrais experts n'ont rien à cacher. Leur banque de crédibilité est publique et vérifiable.",
+    opts:[
+      {l:"Aucun problème, tout est vérifiable et documenté",s:0,risk:"Aucun"},
+      {l:"Globalement serein, quelques imprécisions mineures peut-être",s:1,risk:"Faible"},
+      {l:"Un peu nerveux, certaines choses sont exagérées",s:2,risk:"Élevé"},
+      {l:"Très mal à l'aise, plusieurs affirmations ne tiendraient pas l'examen",s:3,risk:"Critique"}
+    ]},
+  { id:8, cat:"Malaise face à la vérification", catColor:"#DC2626", icon:"🔍",
+    q:"Si un journaliste ou un concurrent faisait une enquête approfondie sur votre parcours, que découvrirait-il ?",
+    ctx:"Dans un monde où tout se vérifie en quelques clics, les imposteurs finissent toujours par être démasqués.",
+    opts:[
+      {l:"Exactement ce que j'affirme, peut-être même plus que ce que je montre",s:0,risk:"Aucun"},
+      {l:"L'essentiel est conforme, quelques embellissements sans conséquence",s:1,risk:"Faible"},
+      {l:"Des écarts notables entre ce que j'affiche et la réalité",s:2,risk:"Élevé"},
+      {l:"Des mensonges ou des fabrications qui pourraient être exposés",s:3,risk:"Critique"}
+    ]},
+  // FORMATION ET EXPÉRIENCE RÉELLE
+  { id:9, cat:"Crédibilité réelle", catColor:"#F97316", icon:"📋",
+    q:"Quelle est la relation entre les formations que vous avez suivies et ce que vous enseignez ?",
+    ctx:"Suivre une formation ne fait pas de vous un expert. L'expertise vient de la pratique répétée.",
+    opts:[
+      {l:"J'ai des années de pratique bien au-delà de mes formations initiales",s:0,risk:"Aucun"},
+      {l:"Mes formations m'ont donné une base que j'ai enrichie par la pratique",s:1,risk:"Faible"},
+      {l:"J'enseigne surtout ce que j'ai appris en formation sans beaucoup de pratique terrain",s:2,risk:"Élevé"},
+      {l:"J'ai suivi une formation en ligne et je vends maintenant la même chose sous mon nom",s:3,risk:"Critique"}
+    ]},
+  { id:10, cat:"Crédibilité réelle", catColor:"#F97316", icon:"📋",
+    q:"Quel est le rapport entre votre expérience vécue et les promesses que vous faites à votre audience ?",
+    ctx:"Les faux experts promettent des résultats qu'ils n'ont jamais obtenus eux-mêmes.",
+    opts:[
+      {l:"Je ne promets que ce que j'ai personnellement accompli et démontré",s:0,risk:"Aucun"},
+      {l:"Mes promesses sont réalistes, basées sur ce que j'ai vu fonctionner",s:1,risk:"Faible"},
+      {l:"Mes promesses sont parfois plus ambitieuses que ce que mon expérience justifie",s:2,risk:"Élevé"},
+      {l:"Je promets des résultats que je n'ai jamais obtenus moi-même",s:3,risk:"Critique"}
+    ]},
+  // PREUVES ET TÉMOIGNAGES
+  { id:11, cat:"Preuves et témoignages", catColor:"#06B6D4", icon:"📊",
+    q:"Si on vous demandait de fournir trois témoignages clients vérifiables, que se passerait-il ?",
+    ctx:"Les témoignages nominatifs et vérifiables sont la monnaie la plus forte de la crédibilité.",
+    opts:[
+      {l:"Je pourrais en fournir bien plus de trois, avec noms et coordonnées",s:0,risk:"Aucun"},
+      {l:"J'en ai quelques-uns, certains informels mais sincères",s:1,risk:"Faible"},
+      {l:"Ce serait difficile, je devrais demander à des gens de m'en écrire",s:2,risk:"Élevé"},
+      {l:"Je n'ai pas de vrais témoignages, ou ceux que j'affiche sont fabriqués ou exagérés",s:3,risk:"Critique"}
+    ]},
+  { id:12, cat:"Preuves et témoignages", catColor:"#06B6D4", icon:"📊",
+    q:"Les chiffres que vous utilisez dans votre communication sont-ils vérifiables ?",
+    ctx:"« J'ai généré des millions » sans preuves vérifiables est le signal d'alarme classique de l'imposture.",
+    opts:[
+      {l:"Oui, chaque chiffre est réel, daté et je peux le prouver",s:0,risk:"Aucun"},
+      {l:"La plupart sont fiables, quelques estimations raisonnables",s:1,risk:"Faible"},
+      {l:"Certains chiffres sont gonflés ou approximatifs",s:2,risk:"Élevé"},
+      {l:"Plusieurs chiffres sont inventés ou impossibles à vérifier",s:3,risk:"Critique"}
+    ]},
+  // TEST IA
+  { id:13, cat:"Test de spécificité", catColor:"#A855F7", icon:"🤖",
+    q:"Si une IA écrivait votre contenu à votre place, votre audience verrait-elle la différence ?",
+    ctx:"Le contenu d'un vrai expert contient des anecdotes, des chiffres et des détails que seul lui peut apporter.",
+    opts:[
+      {l:"Absolument, mon contenu regorge de détails que seul mon vécu peut produire",s:0,risk:"Aucun"},
+      {l:"Probablement, j'y ajoute régulièrement des éléments personnels",s:1,risk:"Faible"},
+      {l:"Pas sûr, mon contenu est assez générique et pourrait venir de n'importe qui",s:2,risk:"Élevé"},
+      {l:"Non, mon contenu ressemble à ce que n'importe qui pourrait produire avec un bon prompt",s:3,risk:"Critique"}
+    ]},
+  // COMPORTEMENT EN COULISSES
+  { id:14, cat:"Comportement en coulisses", catColor:"#EC4899", icon:"🎭",
+    q:"Y a-t-il un écart entre l'image que vous projetez en ligne et ce que vous êtes réellement ?",
+    ctx:"L'authenticité, c'est quand votre image publique et votre réalité sont alignées.",
+    opts:[
+      {l:"Non, ce que les gens voient correspond à ce que je suis et ce que je fais",s:0,risk:"Aucun"},
+      {l:"Un léger décalage, je montre ma meilleure version mais sans mentir",s:1,risk:"Faible"},
+      {l:"Un écart significatif entre mon image en ligne et ma réalité",s:2,risk:"Élevé"},
+      {l:"Mon image en ligne est largement construite et ne reflète pas qui je suis vraiment",s:3,risk:"Critique"}
+    ]},
+  { id:15, cat:"Test de conscience", catColor:"#14B8A6", icon:"🪟",
+    q:"Dernière question, la plus importante. Si votre audience découvrait tout sur votre parcours réel demain, que se passerait-il ?",
+    ctx:"C'est le test ultime. Si la transparence totale vous fait peur, c'est que quelque chose doit changer.",
+    opts:[
+      {l:"Rien ne changerait, je n'ai rien à cacher",s:0,risk:"Aucun"},
+      {l:"Quelques surprises mineures mais rien de grave",s:1,risk:"Faible"},
+      {l:"De la déception chez une partie de mon audience",s:2,risk:"Élevé"},
+      {l:"Un effondrement de ma crédibilité",s:3,risk:"Critique"}
+    ]}
+];
+
+const VERDICTS = [
+  { id:"clean", range:[0,8], color:"#10B981", icon:"🛡️", label:"Zone verte",
+    title:"Votre positionnement est authentique",
+    desc:"Votre banque de crédibilité est solide et votre communication la reflète fidèlement. Vous ne prétendez pas être ce que vous n'êtes pas. Votre audience peut vous faire confiance parce que vos affirmations sont vérifiables et votre parcours est transparent. C'est exactement la posture que des créateurs comme MKBHD ou Pauline Laigneau maintiennent : une cohérence totale entre l'image projetée et la réalité.",
+    action:"Continuez à alimenter votre banque de crédibilité avec de nouvelles expériences. Votre authenticité est un avantage concurrentiel majeur, surtout dans un monde où l'IA permet à n'importe qui de produire du contenu « expert » générique. Gardez cette exigence.",
+    corrections:["Maintenez votre discipline de documentation : chaque nouvelle victoire, chaque erreur instructive enrichit votre banque.","Appliquez régulièrement le test IA à votre contenu pour vous assurer qu'il reste ancré dans votre vécu, pas dans des généralités.","Cherchez de nouvelles façons de prouver votre expertise : études de cas, interventions publiques, collaborations avec des pairs reconnus.","Soyez vigilant sur la tentation de l'embellissement à mesure que votre audience grandit. La pression du succès peut pousser à exagérer."]},
+  { id:"minor", range:[9,18], color:"#F59E0B", icon:"⚡", label:"Zone jaune",
+    title:"Quelques zones de vigilance",
+    desc:"Votre positionnement est globalement honnête, mais certaines zones méritent votre attention. Vous avez peut-être tendance à embellir légèrement, à rester un peu vague sur certains points, ou à vous attribuer des titres légèrement au-dessus de votre niveau réel. Ce n'est pas de l'imposture, mais c'est la pente qui y mène si vous n'y prenez pas garde.",
+    action:"Identifiez les zones où vous êtes le plus « limite » et corrigez-les maintenant, avant qu'elles ne deviennent des habitudes. Un ajustement mineur aujourd'hui vous évitera une crise de crédibilité demain.",
+    corrections:["Reprenez votre profil en ligne et vérifiez que chaque affirmation est défendable si quelqu'un la challenge.","Remplacez le langage vague par des exemples précis. « J'ai aidé des entreprises à croître » devient « J'ai accompagné la startup X qui est passée de Y à Z en 6 mois ».","Citez vos sources quand vous partagez des idées qui ne viennent pas de votre propre expérience. C'est un signe de force, pas de faiblesse.","Si vous utilisez le titre « expert » ou « coach », assurez-vous de pouvoir lister au moins 10 éléments concrets qui le justifient.","Demandez à un ami honnête de comparer votre image en ligne avec ce qu'il sait de votre parcours réel. L'écart qu'il identifie est votre zone de travail prioritaire."]},
+  { id:"serious", range:[19,30], color:"#F97316", icon:"🔥", label:"Zone orange",
+    title:"Signaux d'alarme sérieux",
+    desc:"Votre diagnostic révèle des comportements qui s'apparentent à ce que le chapitre 2 appelle le « piège mortel » : l'étudiant qui prétend être expert. Plusieurs de vos réponses indiquent un écart significatif entre ce que vous affichez et ce que vous pouvez prouver. Ce n'est pas encore irréversible, mais la trajectoire est dangereuse.",
+    action:"Un recalibrage honnête de votre positionnement est nécessaire. Pas demain, maintenant. Chaque jour où vous maintenez une image qui ne correspond pas à votre réalité augmente le risque d'un effondrement de crédibilité.",
+    corrections:["Faites immédiatement l'inventaire honnête de votre banque de crédibilité. Listez uniquement ce que vous pouvez prouver avec des documents, des témoignages ou des chiffres vérifiables.","Corrigez votre profil en ligne pour qu'il reflète votre réalité, pas votre aspiration. Vous pouvez dire « consultant en développement » sans dire « expert reconnu ».","Si vous êtes en réalité un étudiant dans votre domaine, assumez-le. Documentez votre apprentissage au lieu de prétendre enseigner. L'audience d'Inoxtag est la preuve que l'honnêteté fonctionne mieux que l'imposture.","Supprimez ou corrigez tout chiffre, témoignage ou revendication que vous ne pouvez pas défendre si on vous les challenge publiquement.","Arrêtez de recycler le contenu des autres comme le vôtre. Citez vos sources. Dites « j'ai appris cela de X » au lieu de le présenter comme votre propre découverte.","Construisez de vraies preuves : prenez des clients pro bono si nécessaire, documentez des projets réels, accumulez des résultats que vous pourrez ensuite revendiquer légitimement."]},
+  { id:"critical", range:[31,45], color:"#EF4444", icon:"💀", label:"Zone rouge",
+    title:"Situation critique",
+    desc:"Soyons directs : votre diagnostic indique que vous êtes en plein dans le piège mortel décrit dans le chapitre 2. Vous avez construit une image d'expert sur des fondations fragiles, avec des affirmations invérifiables, du contenu recyclé, et un malaise face à l'idée que quelqu'un vérifie. L'actualité française récente montre ce qui arrive quand cette façade s'effondre : les influenceurs épinglés par la DGCCRF, Stéphane Bourgoin démasqué, les « gourous » dont la crédibilité n'a pas résisté à l'examen.",
+    action:"Vous êtes à un carrefour. Vous pouvez continuer sur cette voie et risquer un effondrement public de votre crédibilité (qui viendra, c'est une question de temps, pas de si). Ou vous pouvez tout recalibrer maintenant, ce qui sera douloureux mais infiniment moins destructeur qu'une exposition publique.",
+    corrections:["Acceptez que vous êtes un étudiant, pas un expert. Ce n'est pas un échec, c'est un point de départ honnête.","Retirez immédiatement toute affirmation, tout chiffre et tout témoignage que vous ne pouvez pas prouver. Oui, cela va réduire votre profil. C'est le but.","Repositionnez-vous explicitement comme quelqu'un qui apprend et documente son parcours. Votre audience respectera cette honnêteté bien plus que votre façade actuelle.","Si vous vendez des formations ou des services basés sur une expertise que vous n'avez pas, arrêtez. Le risque juridique (pratiques commerciales trompeuses) est réel, en plus du risque réputationnel.","Commencez à construire de vraies fondations : travaillez dans votre domaine, accumulez des expériences réelles, obtenez des résultats documentables. Il n'y a pas de raccourci.","Relisez la section du chapitre 2 sur Inoxtag. Il a prouvé qu'un débutant honnête peut construire une audience de dizaines de millions de personnes. L'authenticité bat toujours l'imposture.","Considérez sérieusement de faire une communication honnête sur votre repositionnement. « J'ai réalisé que je m'y prenais mal, voici ce que je change » peut devenir le début d'une histoire authentique qui renforce votre marque au lieu de la détruire."]}
+];
+
+const CAT_LABELS = {
+  "Langage vague":{icon:"💬",color:"#F59E0B"},
+  "Évitement des questions":{icon:"🙈",color:"#EF4444"},
+  "Copie de positionnement":{icon:"🪞",color:"#8B5CF6"},
+  "Malaise face à la vérification":{icon:"🔍",color:"#DC2626"},
+  "Crédibilité réelle":{icon:"📋",color:"#F97316"},
+  "Preuves et témoignages":{icon:"📊",color:"#06B6D4"},
+  "Test de spécificité":{icon:"🤖",color:"#A855F7"},
+  "Comportement en coulisses":{icon:"🎭",color:"#EC4899"},
+  "Test de conscience":{icon:"🪟",color:"#14B8A6"}
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let curQ = 0, answers = {}, busy = false;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getVerdict(score){ return VERDICTS.find(v=>score>=v.range[0]&&score<=v.range[1])||VERDICTS[2]; }
+function calcScore(){ let s=0; for(const id in answers){ const q=QUESTIONS.find(x=>x.id===parseInt(id)); if(q) s+=q.opts[answers[id]].s; } return s; }
+function pct(score){ return Math.round((score/45)*100); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function riskColor(r){ return r==='Critique'?'var(--danger)':r==='Élevé'?'var(--warn)':r==='Faible'?'var(--ok)':'var(--safe)'; }
+function riskBg(r){ return r==='Critique'?'var(--danger-soft)':r==='Élevé'?'var(--warn-soft)':r==='Faible'?'var(--ok-soft)':'var(--safe-soft)'; }
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startQuiz(){ curQ=0; answers={}; show('quiz'); renderQ(); }
+
+function renderQ(){
+  const q=QUESTIONS[curQ];
+  document.getElementById('q-counter').textContent=(curQ+1)+' / '+QUESTIONS.length;
+  document.getElementById('progress-val').style.width=((curQ+1)/QUESTIONS.length*100)+'%';
+  document.getElementById('btn-prev').disabled=curQ===0;
+
+  const catEl=document.getElementById('q-cat');
+  catEl.textContent=q.icon+' '+q.cat;
+  catEl.style.background=q.catColor+'18';
+  catEl.style.color=q.catColor;
+
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-context').textContent=q.ctx;
+
+  const c=document.getElementById('opts');
+  c.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt'+(answers[q.id]===i?' sel':'');
+    const rc=riskColor(o.risk), rb=riskBg(o.risk);
+    btn.innerHTML='<span class="opt-dot"></span><span>'+o.l+'</span><span class="opt-risk" style="background:'+rb+';color:'+rc+'">'+o.risk+'</span>';
+    btn.onclick=()=>pick(i);
+    c.appendChild(btn);
+  });
+
+  document.getElementById('q-area').classList.remove('fade');
+}
+
+function pick(idx){
+  if(busy)return; busy=true;
+  const q=QUESTIONS[curQ];
+  answers[q.id]=idx;
+
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.classList.toggle('sel',i===idx);
+  });
+
+  setTimeout(()=>{
+    document.getElementById('q-area').classList.add('fade');
+    setTimeout(()=>{
+      if(curQ<QUESTIONS.length-1){ curQ++; renderQ(); }
+      else showResults();
+      busy=false;
+    },300);
+  },250);
+}
+
+function goPrev(){
+  if(curQ>0&&!busy){
+    document.getElementById('q-area').classList.add('fade');
+    setTimeout(()=>{ curQ--; renderQ(); },200);
+  }
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults(){
+  const score=calcScore(), p=pct(score), v=getVerdict(score);
+
+  // Per-category scores
+  const catScores={};
+  QUESTIONS.forEach(q=>{
+    if(!catScores[q.cat]) catScores[q.cat]={total:0,max:0,color:q.catColor,icon:q.icon,answers:[]};
+    catScores[q.cat].max+=3;
+    if(answers[q.id]!==undefined){
+      const s=q.opts[answers[q.id]].s;
+      catScores[q.cat].total+=s;
+      catScores[q.cat].answers.push({q:q.q,chosen:q.opts[answers[q.id]],score:s});
+    }
+  });
+
+  // Build signal cards
+  let signals='';
+  for(const cat in catScores){
+    const cs=catScores[cat];
+    const catPct=Math.round((cs.total/cs.max)*100);
+    const level=catPct<=17?'OK':catPct<=50?'Vigilance':catPct<=75?'Risque élevé':'Critique';
+    const lColor=level==='OK'?'var(--ok)':level==='Vigilance'?'var(--warn)':level==='Risque élevé'?'#F97316':'var(--danger)';
+    const lBg=level==='OK'?'var(--ok-soft)':level==='Vigilance'?'var(--warn-soft)':level==='Risque élevé'?'rgba(249,115,22,0.12)':'var(--danger-soft)';
+    const bgCard=catPct<=17?'var(--surface)':catPct<=50?'rgba(245,158,11,0.03)':catPct<=75?'rgba(249,115,22,0.04)':'rgba(239,68,68,0.04)';
+    const borderCard=catPct<=17?'var(--border)':catPct<=50?'rgba(245,158,11,0.12)':catPct<=75?'rgba(249,115,22,0.15)':'rgba(239,68,68,0.15)';
+
+    let fixText='';
+    if(level==='Vigilance') fixText='<strong>Correction :</strong> Soyez plus précis dans cette zone. Remplacez chaque affirmation vague par un exemple concret et daté.';
+    else if(level==='Risque élevé') fixText='<strong>Correction urgente :</strong> Cette zone nécessite un recalibrage immédiat. Identifiez les affirmations que vous ne pouvez pas prouver et corrigez-les ou supprimez-les.';
+    else if(level==='Critique') fixText='<strong>Action immédiate requise :</strong> Cette zone représente un risque majeur pour votre crédibilité. Chaque jour où vous ne corrigez pas cette situation augmente le risque d\'exposition.';
+
+    signals+=`
+      <div class="sig" style="background:${bgCard};border-color:${borderCard}">
+        <div class="sig-head">
+          <span class="sig-label"><span class="sig-icon">${cs.icon}</span>${cat}</span>
+          <span class="sig-level" style="background:${lBg};color:${lColor}">${level}</span>
+        </div>
+        <div class="sig-body">Score : ${cs.total} / ${cs.max} (${catPct}% de risque)</div>
+        ${fixText?'<div class="sig-fix" style="background:'+lBg+'">'+fixText+'</div>':''}
+      </div>`;
+  }
+
+  // Actions
+  let actions='';
+  v.corrections.forEach((c,i)=>{
+    actions+=`
+      <div class="action-item">
+        <span class="action-num" style="background:${v.color}15;border:1px solid ${v.color}25;color:${v.color}">${i+1}</span>
+        <span class="action-txt">${c}</span>
+      </div>`;
+  });
+
+  const html=`
+    <div class="fade-in">
+      <div class="res-head">
+        <div class="res-icon" style="filter:drop-shadow(0 0 24px ${v.color}40)">${v.icon}</div>
+        <div class="res-badge" style="background:${v.color}15;border:1px solid ${v.color}30;color:${v.color}">${v.label}</div>
+        <h1 class="res-title">${v.title}</h1>
+        <p class="res-tagline" style="color:${v.color}">Score de risque : ${score} / 45</p>
+        <p class="res-score-label">${p}% sur l'échelle d'alerte</p>
+      </div>
+
+      <!-- Gauge -->
+      <div class="gauge">
+        <div class="gauge-track"></div>
+        <div class="gauge-fill" style="clip-path:inset(0 ${100-p}% 0 0)"></div>
+        <div class="gauge-cursor" style="left:calc(${p}% - 11px);background:${v.color};box-shadow:0 0 16px ${v.color}50"></div>
+        <div class="gauge-labels">
+          <span>Authentique</span>
+          <span>Vigilance</span>
+          <span>Risque élevé</span>
+          <span>Critique</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="card">
+        <p>${v.desc}</p>
+      </div>
+
+      <!-- Verdict -->
+      <div class="card" style="background:${v.color}06;border-color:${v.color}18">
+        <div style="display:inline-block;padding:4px 12px;border-radius:6px;background:${v.color}15;font-size:10px;font-weight:700;color:${v.color};letter-spacing:0.04em;text-transform:uppercase;margin-bottom:12px">CE QUE CELA SIGNIFIE</div>
+        <p>${v.action}</p>
+      </div>
+
+      <!-- Signals by category -->
+      <div class="card">
+        <h3 class="card-title">Diagnostic par signal d'alarme</h3>
+        ${signals}
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <h3 class="card-title">Plan de correction</h3>
+        ${actions}
+      </div>
+
+      <!-- Reality check -->
+      <div class="card" style="background:rgba(20,184,166,0.04);border-color:rgba(20,184,166,0.15)">
+        <h3 class="card-title">Le rappel essentiel</h3>
+        <p style="margin-bottom:12px">L'authenticité bat toujours l'imposture. Pas seulement parce que c'est plus éthique, mais parce que c'est plus efficace. Inoxtag a touché plus de 50 millions de personnes en assumant être un débutant total. Stéphane Bourgoin a tout perdu en prétendant être ce qu'il n'était pas.</p>
+        <p>Votre audience sent la différence entre quelqu'un qui « dit les bonnes choses » et quelqu'un qui « sait de quoi il parle ». Et dans un monde où l'IA permet à n'importe qui de produire du contenu « expert », cette différence est plus importante que jamais.</p>
+      </div>
+
+      <div class="res-footer">
+        <button class="btn-redo" onclick="startQuiz()">Refaire le diagnostic</button>
+        <p class="footer-txt">Chapitre 2 · « Pourquoi devrait-on vous écouter ? »<br>Le piège mortel : l'étudiant qui prétend être expert<br>Comment démarrer votre marque personnelle</p>
+      </div>
+    </div>`;
+
+  document.getElementById('screen-result').innerHTML=html;
+  show('result');
+}
+</script>
+</body>
+</html>
